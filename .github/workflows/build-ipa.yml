@@ -1,7 +1,4 @@
-Rep(data: tiff),
-             let png = rep.representation(using: .png, properties: [:]) {
-              let outURL = URL(fileURLWithPath: "Assets.xcassets/AppIcon.appiconset/AppIcon.png")
-              try png.write(to: outURL)
+try png.write(to: outURL)
           }
           EOF
 
