@@ -1,0 +1,68 @@
+name: Build krkn IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create Xcode project
+        run: |
+          mkdir -p build_proj
+          cat << 'EOF' > build_proj/project.yml
+          name: krkn
+          options:
+            bundleIdPrefix: com.example
+            deploymentTarget:
+              iOS: "16.0"
+          targets:
+            krkn:
+              type: application
+              platform: iOS
+              sources:
+                - path: ../krkn
+              settings:
+                base:
+                  PRODUCT_NAME: krkn
+                  PRODUCT_BUNDLE_IDENTIFIER: com.example.krkn
+                  INFOPLIST_KEY_CFBundleDisplayName: krkn
+                  INFOPLIST_KEY_UILaunchScreen_Generation: YES
+                  SWIFT_VERSION: "5.0"
+          EOF
+          brew install xcodegen
+          xcodegen generate --spec build_proj/project.yml --project build_proj/krkn.xcodeproj
+
+      - name: Build iOS app (unsigned)
+        run: |
+          xcodebuild \
+            -project build_proj/krkn.xcodeproj \
+            -scheme krkn \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build_proj/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package IPA
+        run: |
+          APP_PATH=$(find build_proj/DerivedData/Build/Products/Release-iphoneos -name "krkn.app" -type d | head -n 1)
+          test -n "$APP_PATH"
+          mkdir -p ipa_out/Payload
+          cp -R "$APP_PATH" ipa_out/Payload/
+          cd ipa_out
+          zip -qry ../krkn.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: krkn-ipa
+          path: krkn.ipa
