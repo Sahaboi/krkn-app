@@ -16,6 +16,42 @@ jobs:
       - name: Create Xcode project
         run: |
           mkdir -p build_proj
+          cat << 'EOF' > build_proj/Info.plist
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleDisplayName</key>
+            <string>krkn</string>
+            <key>CFBundleExecutable</key>
+            <string>$(EXECUTABLE_NAME)</string>
+            <key>CFBundleIdentifier</key>
+            <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+            <key>CFBundleName</key>
+            <string>$(PRODUCT_NAME)</string>
+            <key>CFBundlePackageType</key>
+            <string>APPL</string>
+            <key>CFBundleShortVersionString</key>
+            <string>1.0</string>
+            <key>CFBundleVersion</key>
+            <string>1</string>
+            <key>LSRequiresIPhoneOS</key>
+            <true/>
+            <key>UIApplicationSceneManifest</key>
+            <dict>
+              <key>UIApplicationSupportsMultipleScenes</key>
+              <true/>
+            </dict>
+            <key>UILaunchScreen</key>
+            <dict/>
+            <key>UISupportedInterfaceOrientations</key>
+            <array>
+              <string>UIInterfaceOrientationPortrait</string>
+            </array>
+          </dict>
+          </plist>
+          EOF
+
           cat << 'EOF' > build_proj/project.yml
           name: krkn
           options:
@@ -32,10 +68,13 @@ jobs:
                 base:
                   PRODUCT_NAME: krkn
                   PRODUCT_BUNDLE_IDENTIFIER: com.example.krkn
-                  INFOPLIST_KEY_CFBundleDisplayName: krkn
-                  INFOPLIST_KEY_UILaunchScreen_Generation: YES
+                  INFOPLIST_FILE: Info.plist
+                  GENERATE_INFOPLIST_FILE: "YES"
                   SWIFT_VERSION: "5.0"
+                  ARCHS: arm64
+                  ONLY_ACTIVE_ARCH: "NO"
           EOF
+
           brew install xcodegen
           cd build_proj
           xcodegen generate
