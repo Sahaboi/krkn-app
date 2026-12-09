@@ -1,170 +1,31 @@
-import SwiftUI
+leftSpike.addLine(to: CGPoint(x: w * 0.35, y: h * 0.27))
+            leftSpike.addLine(to: CGPoint(x: w * 0.49, y: h * 0.50))
+            leftSpike.addLine(to: CGPoint(x: w * 0.41, y: h * 0.94))
+            leftSpike.closeSubpath()
+            context.fill(leftSpike, with: .color(black))
 
-struct ContentView: View {
-    enum AuthTab: String, CaseIterable {
-        case login = "Вход"
-        case register = "Регистрация"
-    }
+            // Средний элемент
+            var midSpike = Path()
+            midSpike.move(to: CGPoint(x: w * 0.48, y: h * 0.72))
+            midSpike.addLine(to: CGPoint(x: w * 0.56, y: h * 0.44))
+            midSpike.addLine(to: CGPoint(x: w * 0.49, y: h * 0.29))
+            midSpike.addLine(to: CGPoint(x: w * 0.54, y: h * 0.17))
+            midSpike.addLine(to: CGPoint(x: w * 0.55, y: h * 0.28))
+            midSpike.addLine(to: CGPoint(x: w * 0.70, y: h * 0.44))
+            midSpike.addLine(to: CGPoint(x: w * 0.68, y: h * 0.72))
+            midSpike.closeSubpath()
+            context.fill(midSpike, with: .color(black))
 
-    @State private var selectedTab: AuthTab = .login
-    @State private var login: String = ""
-    @State private var password: String = ""
-    @State private var captchaInput: String = ""
-    @State private var captchaCode: String = ContentView.generateCaptcha()
-    @State private var statusMessage: String?
-
-    var body: some View {
-        ZStack {
-            Color(white: 0.96)
-                .ignoresSafeArea()
-
-            ScrollView {
-                VStack(spacing: 22) {
-                    // Логотип и заголовок KRAKEN
-                    VStack(spacing: 6) {
-                        Image(systemName: "mountain.2.fill")
-                            .font(.system(size: 32, weight: .bold))
-                            .foregroundColor(.black)
-
-                        Text("KRAKEN")
-                            .font(.system(size: 16, weight: .black))
-                            .tracking(0.8)
-                            .foregroundColor(.black)
-                    }
-                    .padding(.top, 8)
-
-                    // Вкладки «Вход» / «Регистрация»
-                    HStack(spacing: 0) {
-                        ForEach(AuthTab.allCases, id: \.self) { tab in
-                            Button {
-                                selectedTab = tab
-                                statusMessage = nil
-                            } label: {
-                                VStack(spacing: 10) {
-                                    Text(tab.rawValue)
-                                        .font(.system(size: 15, weight: selectedTab == tab ? .semibold : .regular))
-                                        .foregroundColor(selectedTab == tab ? .black : Color(white: 0.55))
-
-                                    Rectangle()
-                                        .fill(selectedTab == tab ? Color.black : Color.clear)
-                                        .frame(height: 2)
-                                }
-                                .frame(maxWidth: .infinity)
-                            }
-                        }
-                    }
-                    .overlay(
-                        Rectangle()
-                            .fill(Color(white: 0.9))
-                            .frame(height: 1),
-                        alignment: .bottom
-                    )
-
-                    // Рабочие поля ввода
-                    VStack(spacing: 14) {
-                        TextField("Логин", text: $login)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .padding(.horizontal, 14)
-                            .frame(height: 50)
-                            .background(Color.white)
-                            .cornerRadius(8)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 8)
-                                    .stroke(Color(white: 0.88), lineWidth: 1)
-                            )
-
-                        SecureField("Пароль", text: $password)
-                            .textInputAutocapitalization(.never)
-                            .autocorrectionDisabled()
-                            .padding(.horizontal, 14)
-                            .frame(height: 50)
-                            .background(Color.white)
-                            .cornerRadius(8)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 8)
-                                    .stroke(Color(white: 0.88), lineWidth: 1)
-                            )
-
-                        // Блок капчи (нажатие обновляет код)
-                        Button {
-                            captchaCode = Self.generateCaptcha()
-                            captchaInput = ""
-                            statusMessage = nil} label: {
-                            CaptchaView(code: captchaCode)
-                                .frame(height: 125)
-                                .frame(maxWidth: .infinity)
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                        }
-
-                        TextField("Введите капчу", text: $captchaInput)
-                            .textInputAutocapitalization(.characters)
-                            .autocorrectionDisabled()
-                            .padding(.horizontal, 14)
-                            .frame(height: 50)
-                            .background(Color.white)
-                            .cornerRadius(8)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 8)
-                                    .stroke(Color(white: 0.88), lineWidth: 1)
-                            )
-                    }
-
-                    if let statusMessage {
-                        Text(statusMessage)
-                            .font(.system(size: 13))
-                            .foregroundColor(Color(white: 0.35))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-
-                    // Кнопка действия
-                    Button {
-                        handleSubmit()
-                    } label: {
-                        Text(selectedTab == .login ? "Войти" : "Зарегистрироваться")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 52)
-                            .background(Color(white: 0.08))
-                            .cornerRadius(8)
-                    }
-                    .padding(.top, 2)
-                }
-                .padding(20)
-                .background(Color.white)
-                .cornerRadius(14)
-                .shadow(color: Color.black.opacity(0.06), radius: 12, x: 0, y: 4)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 24)
-            }
+            // Правый меньший элемент
+            var rightSpike = Path()
+            rightSpike.move(to: CGPoint(x: w * 0.72, y: h * 0.85))
+            rightSpike.addLine(to: CGPoint(x: w * 0.80, y: h * 0.58))
+            rightSpike.addLine(to: CGPoint(x: w * 0.74, y: h * 0.44))
+            rightSpike.addLine(to: CGPoint(x: w * 0.86, y: h * 0.58))
+            rightSpike.addLine(to: CGPoint(x: w * 0.94, y: h * 0.85))
+            rightSpike.closeSubpath()
+            context.fill(rightSpike, with: .color(black))
         }
-    }
-
-    private func handleSubmit() {
-        let trimmedLogin = login.trimmingCharacters(in: .whitespacesAndNewlines)
-        let trimmedCaptcha = captchaInput.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
-
-        guard !trimmedLogin.isEmpty, !password.isEmpty else {
-            statusMessage = "Заполните логин и пароль."
-            return
-        }
-
-        guard trimmedCaptcha == captchaCode else {
-            statusMessage = "Капча не совпадает. Код обновлён."
-            captchaCode = Self.generateCaptcha()
-            captchaInput = ""
-            return
-        }
-
-        statusMessage = selectedTab == .login
-            ? "Форма входа проверена (локально)."
-            : "Форма регистрации проверена (локально)."
-    }
-
-    private static func generateCaptcha(length: Int = 6) -> String {
-        let chars = Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
-        return String((0..<length).map { _ in chars.randomElement()! })
     }
 }
 
@@ -179,7 +40,6 @@ private struct CaptchaView: View {
                 endPoint: .bottomTrailing
             )
 
-            // Декоративные лучи и линии
             GeometryReader { geo in
                 Path { path in
                     let w = geo.size.width
@@ -192,8 +52,7 @@ private struct CaptchaView: View {
                 .stroke(Color.white.opacity(0.14), lineWidth: 2)
             }
 
-            // Символы капчи с лёгким наклоном и разным размером
-	 HStack(spacing: 8) {
+            HStack(spacing: 8) {
                 ForEach(Array(code.enumerated()), id: \.offset) { index, char in
                     Text(String(char))
                         .font(.system(size: index % 2 == 0 ? 28 : 24, weight: .heavy, design: .rounded))
