@@ -1,21 +1,10 @@
-name: Build krkn IPA
+Rep(data: tiff),
+             let png = rep.representation(using: .png, properties: [:]) {
+              let outURL = URL(fileURLWithPath: "Assets.xcassets/AppIcon.appiconset/AppIcon.png")
+              try png.write(to: outURL)
+          }
+          EOF
 
-on:
-  workflow_dispatch:
-  push:
-    branches: [ "main" ]
-
-jobs:
-  build:
-    runs-on: macos-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Create Xcode project
-        run: |
-          mkdir -p build_proj
           cat << 'EOF' > build_proj/Info.plist
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -64,12 +53,14 @@ jobs:
               platform: iOS
               sources:
                 - path: ../krkn
+                - path: Assets.xcassets
               settings:
                 base:
                   PRODUCT_NAME: krkn
                   PRODUCT_BUNDLE_IDENTIFIER: com.example.krkn
                   INFOPLIST_FILE: Info.plist
                   GENERATE_INFOPLIST_FILE: "YES"
+                  ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
                   SWIFT_VERSION: "5.0"
                   ARCHS: arm64
                   ONLY_ACTIVE_ARCH: "NO"
@@ -77,6 +68,7 @@ jobs:
 
           brew install xcodegen
           cd build_proj
+          swift make_icon.swift
           xcodegen generate
 
       - name: Build iOS app (unsigned)
