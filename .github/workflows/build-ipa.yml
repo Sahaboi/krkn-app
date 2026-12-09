@@ -1,8 +1,5 @@
-try png.write(to: outURL)
-          }
-          EOF
-
-          cat << 'EOF' > build_proj/Info.plist
+run: |
+          cat << 'PLISTEOF' > build_proj/Info.plist
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
@@ -36,9 +33,9 @@ try png.write(to: outURL)
             </array>
           </dict>
           </plist>
-          EOF
+          PLISTEOF
 
-          cat << 'EOF' > build_proj/project.yml
+          cat << 'YMLEOF' > build_proj/project.yml
           name: krkn
           options:
             bundleIdPrefix: com.example
@@ -61,11 +58,10 @@ try png.write(to: outURL)
                   SWIFT_VERSION: "5.0"
                   ARCHS: arm64
                   ONLY_ACTIVE_ARCH: "NO"
-          EOF
+          YMLEOF
 
           brew install xcodegen
           cd build_proj
-          swift make_icon.swift
           xcodegen generate
 
       - name: Build iOS app (unsigned)
