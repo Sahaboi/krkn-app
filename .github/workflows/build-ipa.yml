@@ -1,3 +1,117 @@
+name: Build krkn IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Generate app icon
+        run: |
+          mkdir -p build_proj/Assets.xcassets/AppIcon.appiconset
+          cat << 'JSONEOF' > build_proj/Assets.xcassets/AppIcon.appiconset/Contents.json
+          {
+            "images": [
+              {
+                "filename": "AppIcon.png",
+                "idiom": "universal",
+                "platform": "ios",
+                "size": "1024x1024"
+              }
+            ],
+            "info": {
+              "author": "xcode",
+              "version": 1
+            }
+          }
+          JSONEOF
+
+          cat << 'SWIFTEOF' > build_proj/make_icon.swift
+          import AppKit
+
+          let size = NSSize(width: 1024, height: 1024)
+          let image = NSImage(size: size)
+          image.lockFocus()
+
+          NSColor.white.setFill()
+          NSBezierPath(rect: NSRect(origin: .zero, size: size)).fill()
+
+          NSColor.black.setFill()
+
+          let ex: CGFloat = 312
+          let ey: CGFloat = 470
+          let ew: CGFloat = 400
+          let eh: CGFloat = 270
+
+          let leftSpike = NSBezierPath()
+          leftSpike.move(to: NSPoint(x: ex + ew * 0.04, y: ey + eh * 0.06))
+          leftSpike.line(to: NSPoint(x: ex + ew * 0.27, y: ey + eh * 0.56))
+          leftSpike.line(to: NSPoint(x: ex + ew * 0.19, y: ey + eh * 0.73))
+          leftSpike.line(to: NSPoint(x: ex + ew * 0.42, y: ey + eh * 0.96))
+          leftSpike.line(to: NSPoint(x: ex + ew * 0.35, y: ey + eh * 0.73))
+          leftSpike.line(to: NSPoint(x: ex + ew * 0.49, y: ey + eh * 0.50))
+          leftSpike.line(to: NSPoint(x: ex + ew * 0.41, y: ey + eh * 0.06))
+          leftSpike.close()
+          leftSpike.fill()
+
+          let midSpike = NSBezierPath()
+          midSpike.move(to: NSPoint(x: ex + ew * 0.48, y: ey + eh * 0.28))
+          midSpike.line(to: NSPoint(x: ex + ew * 0.56, y: ey + eh * 0.56))
+          midSpike.line(to: NSPoint(x: ex + ew * 0.49, y: ey + eh * 0.71))
+          midSpike.line(to: NSPoint(x: ex + ew * 0.54, y: ey + eh * 0.83))
+          midSpike.line(to: NSPoint(x: ex + ew * 0.55, y: ey + eh * 0.72))
+          midSpike.line(to: NSPoint(x: ex + ew * 0.70, y: ey + eh * 0.56))
+          midSpike.line(to: NSPoint(x: ex + ew * 0.68, y: ey + eh * 0.28))
+          midSpike.close()
+          midSpike.fill()
+
+          let rightSpike = NSBezierPath()
+          rightSpike.move(to: NSPoint(x: ex + ew * 0.72, y: ey + eh * 0.15))
+          rightSpike.line(to: NSPoint(x: ex + ew * 0.80, y: ey + eh * 0.42))
+          rightSpike.line(to: NSPoint(x: ex + ew * 0.74, y: ey + eh * 0.56))
+          rightSpike.line(to: NSPoint(x: ex + ew * 0.86, y: ey + eh * 0.42))
+          rightSpike.line(to: NSPoint(x: ex + ew * 0.94, y: ey + eh * 0.15))
+          rightSpike.close()
+          rightSpike.fill()
+
+          let title = NSAttributedString(
+              string: "KRAKEN",
+              attributes: [
+                  .font: NSFont.systemFont(ofSize: 118, weight: .black),
+                  .foregroundColor: NSColor.black,
+                  .kern: 4.0
+              ]
+          )
+          let textSize = title.size()
+          let textRect = NSRect(
+              x: (size.width - textSize.width) / 2.0,
+              y: 315,
+              width: textSize.width,
+              height: textSize.height
+          )
+          title.draw(in: textRect)
+
+          image.unlockFocus()
+
+          if let tiff = image.tiffRepresentation,
+             let rep = NSBitmapImageRep(data: tiff),
+             let png = rep.representation(using: .png, properties: [:]) {
+              let outURL = URL(fileURLWithPath: "build_proj/Assets.xcassets/AppIcon.appiconset/AppIcon.png")
+              try png.write(to: outURL)
+          }
+          SWIFTEOF
+
+          swift build_proj/make_icon.swift
+
+      - name: Create Xcode project
 run: |
           cat << 'PLISTEOF' > build_proj/Info.plist
           <?xml version="1.0" encoding="UTF-8"?>
