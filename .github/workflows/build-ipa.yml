@@ -37,7 +37,8 @@ jobs:
                   SWIFT_VERSION: "5.0"
           EOF
           brew install xcodegen
-          xcodegen generate --spec build_proj/project.yml --project build_proj/krkn.xcodeproj
+          cd build_proj
+          xcodegen generate
 
       - name: Build iOS app (unsigned)
         run: |
